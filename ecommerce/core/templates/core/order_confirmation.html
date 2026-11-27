@@ -1,0 +1,29 @@
+{% extends "core/base.html" %}
+
+{% block title %}Order {{ order.pk }}{% endblock %}
+
+{% block content %}
+  <h1>Order {{ order.pk }}</h1>
+  <p class="muted">{{ order.get_status_display }} · placed {{ order.created_at }} · total {{ order.total_price }}</p>
+  <table>
+    <thead>
+      <tr>
+        <th>Product</th>
+        <th>Quantity</th>
+        <th>Price</th>
+        <th>Line total</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in order.items.all %}
+        <tr>
+          <td>{{ item.product.name }}</td>
+          <td>{{ item.quantity }}</td>
+          <td>{{ item.price }}</td>
+          <td>{{ item.line_total }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p><a href="{% url 'product_list' %}">Continue shopping</a></p>
+{% endblock %}

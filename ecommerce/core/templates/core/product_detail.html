@@ -1,0 +1,28 @@
+{% extends "core/base.html" %}
+
+{% block title %}{{ product.name }}{% endblock %}
+
+{% block content %}
+  <article>
+    <h1>{{ product.name }}</h1>
+    <p class="muted">
+      {{ product.price }}
+      · {{ product.stock }} in stock
+      · Sold by {{ product.vendor.username }}
+      {% if product.category %}
+        · <a href="{{ product.category.get_absolute_url }}">{{ product.category.name }}</a>
+      {% endif %}
+    </p>
+    <p>{{ product.description|linebreaksbr }}</p>
+    {% if product.stock > 0 %}
+      <form class="row" method="post" action="{% url 'cart_add' product.pk %}">
+        {% csrf_token %}
+        <label for="quantity">Quantity</label>
+        {{ cart_form.quantity }}
+        <button type="submit">Add to cart</button>
+      </form>
+    {% else %}
+      <p>Out of stock</p>
+    {% endif %}
+  </article>
+{% endblock %}

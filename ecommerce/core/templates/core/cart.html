@@ -1,0 +1,57 @@
+{% extends "core/base.html" %}
+
+{% block title %}Cart{% endblock %}
+
+{% block content %}
+  <h1>Cart</h1>
+  {% if items %}
+    <table>
+      <thead>
+        <tr>
+          <th>Product</th>
+          <th>Price</th>
+          <th>Quantity</th>
+          <th>Line total</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+          <tr>
+            <td>
+              <a href="{{ item.product.get_absolute_url }}">{{ item.product.name }}</a>
+              <div class="muted">{{ item.product.vendor.username }}</div>
+              {% if item.exceeds_stock %}
+                <div>Only {{ item.product.stock }} left in stock.</div>
+              {% endif %}
+            </td>
+            <td>{{ item.product.price }}</td>
+            <td>
+              <form method="post" action="{% url 'cart_update' item.product.pk %}">
+                {% csrf_token %}
+                <input type="number" name="quantity" value="{{ item.quantity }}" min="0" max="{{ item.product.stock }}">
+                <button type="submit">Update</button>
+              </form>
+            </td>
+            <td>{{ item.line_total }}</td>
+            <td>
+              <form method="post" action="{% url 'cart_remove' item.product.pk %}">
+                {% csrf_token %}
+                <button type="submit">Remove</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <p><strong>Total {{ total }}</strong></p>
+    {% if exceeds_stock %}
+      <p>Update quantities before checking out.</p>
+    {% else %}
+      <p><a class="button" href="{% url 'checkout' %}">Checkout</a></p>
+    {% endif %}
+  {% else %}
+    <p>Your cart is empty.</p>
+    <p><a href="{% url 'product_list' %}">Browse products</a></p>
+  {% endif %}
+{% endblock %}

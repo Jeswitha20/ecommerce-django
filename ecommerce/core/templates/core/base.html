@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Shop{% endblock %}</title>
+  <style>
+    :root { color-scheme: light; }
+    body { margin: 0; font-family: Georgia, "Times New Roman", serif; color: #1c1917; background: #faf7f2; }
+    a { color: #9a3412; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1rem 1.5rem; background: #1c1917; color: #faf7f2; }
+    header a { color: #faf7f2; text-decoration: none; margin-right: 1rem; }
+    header form { display: inline; }
+    header button, button, .button { font: inherit; background: #9a3412; color: white; border: 0; padding: 0.45rem 0.8rem; cursor: pointer; text-decoration: none; display: inline-block; }
+    header button { background: transparent; color: #faf7f2; padding: 0; }
+    main { max-width: 960px; margin: 0 auto; padding: 1.5rem; }
+    table { width: 100%; border-collapse: collapse; background: white; }
+    th, td { text-align: left; padding: 0.7rem; border-bottom: 1px solid #e7e5e4; vertical-align: top; }
+    .messages { list-style: none; padding: 0; }
+    .messages li { padding: 0.7rem 0.9rem; margin-bottom: 0.5rem; background: white; border-left: 4px solid #9a3412; }
+    .messages .success { border-color: #15803d; }
+    .messages .error { border-color: #b91c1c; }
+    .product { background: white; padding: 1rem; margin-bottom: 1rem; }
+    .muted { color: #57534e; }
+    .row { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+    input[type="number"], input[type="text"], input[type="password"] { font: inherit; padding: 0.4rem; width: 5rem; }
+    label { display: block; margin-top: 0.8rem; }
+    .auth input[type="text"], .auth input[type="password"] { width: 16rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <nav>
+      <a href="{% url 'product_list' %}">Products</a>
+      <a href="{% url 'cart_detail' %}">Cart</a>
+    </nav>
+    <div>
+      {% if user.is_authenticated %}
+        <span>{{ user.username }}</span>
+        <form method="post" action="{% url 'logout' %}">
+          {% csrf_token %}
+          <button type="submit">Log out</button>
+        </form>
+      {% else %}
+        <a href="{% url 'login' %}">Log in</a>
+        <a href="{% url 'register' %}">Register</a>
+      {% endif %}
+    </div>
+  </header>
+  <main>
+    {% if messages %}
+      <ul class="messages">
+        {% for message in messages %}
+          <li class="{{ message.tags }}">{{ message }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

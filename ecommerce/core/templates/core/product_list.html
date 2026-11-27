@@ -1,0 +1,52 @@
+{% extends "core/base.html" %}
+
+{% block title %}Products{% endblock %}
+
+{% block content %}
+  <h1>Products</h1>
+  <p class="row">
+    <a href="{% url 'product_list' %}">All</a>
+    {% for category in categories %}
+      <a href="{{ category.get_absolute_url }}">{{ category.name }}</a>
+    {% endfor %}
+  </p>
+
+  {% if products %}
+    {% for product in products %}
+      <article class="product">
+        <h2><a href="{{ product.get_absolute_url }}">{{ product.name }}</a></h2>
+        <p class="muted">
+          {{ product.price }}
+          · {{ product.stock }} in stock
+          · Sold by {{ product.vendor.username }}
+          {% if product.category %} · {{ product.category.name }}{% endif %}
+        </p>
+        <p>{{ product.description|truncatewords:40 }}</p>
+        {% if product.stock > 0 %}
+          <form class="row" method="post" action="{% url 'cart_add' product.pk %}">
+            {% csrf_token %}
+            <label for="qty-{{ product.pk }}">Quantity</label>
+            <input id="qty-{{ product.pk }}" type="number" name="quantity" value="1" min="1" max="{{ product.stock }}">
+            <button type="submit">Add to cart</button>
+          </form>
+        {% else %}
+          <p>Out of stock</p>
+        {% endif %}
+      </article>
+    {% endfor %}
+  {% else %}
+    <p>No products match this list.</p>
+  {% endif %}
+
+  {% if is_paginated %}
+    <nav class="row">
+      {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}{% if active_category %}&category={{ active_category }}{% endif %}">Previous</a>
+      {% endif %}
+      <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+      {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}{% if active_category %}&category={{ active_category }}{% endif %}">Next</a>
+      {% endif %}
+    </nav>
+  {% endif %}
+{% endblock %}
