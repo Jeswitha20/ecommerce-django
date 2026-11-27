@@ -25,7 +25,9 @@ SECRET_KEY = "django-insecure--nq=9%)nb8#@$d18&=o02p+f!&lmzu%_r4eovdq213xuz_bcq#
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+# Add your specific render subdomain and localhost for safety
+ALLOWED_HOSTS = ['ecommerce-django-2cma.onrender.com', '127.0.0.1', 'localhost']
+
 
 
 # Application definition
